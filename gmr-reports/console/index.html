@@ -23,7 +23,9 @@
   </script>
   <script src="/gmr-reports/assets/i18n.js"></script>
   <script src="/gmr-reports/assets/samples-cache.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"
+          integrity="sha512-XMVd28F1oH/O71fzwBnV7HucLxVwtxf26XV8P4wPk26EDxuGZ91N8bsOttmnomcCD3CS5ZMRL50H0GgOHvegtg=="
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
 <body class="h-full flex flex-col font-sans selection:bg-emerald-500 selection:text-white bg-slate-950 text-slate-100">
 
@@ -819,9 +821,9 @@ byte[] pdf = client.render(RenderRequest.ofType("invoice"));</code></pre>
           html += `
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 group">
               <span>${icon}</span>
-              <span class="font-semibold">${name}</span>
+              <span class="font-semibold">${escapeHtml(name)}</span>
               <span class="text-emerald-400 font-bold" title="Cargado en memoria">✓</span>
-              <button type="button" onclick="removeUploadedAsset('${name}')" title="Desvincular y eliminar este recurso" class="ml-1 text-slate-400 hover:text-red-300 transition text-xs font-bold leading-none">✕</button>
+              <button type="button" data-asset="${escapeHtml(name)}" onclick="removeUploadedAsset(this.dataset.asset)" title="Desvincular y eliminar este recurso" class="ml-1 text-slate-400 hover:text-red-300 transition text-xs font-bold leading-none">✕</button>
             </span>
           `;
         } else {
@@ -829,7 +831,7 @@ byte[] pdf = client.render(RenderRequest.ofType("invoice"));</code></pre>
           html += `
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-500/20 text-red-300 border border-red-500/40 animate-pulse" title="Recurso requerido${subreportHint}">
               <span>${icon}</span>
-              <span class="font-semibold">${name}</span>
+              <span class="font-semibold">${escapeHtml(name)}</span>
               <span class="text-red-400 font-bold">⚠️ Falta</span>
             </span>
           `;
@@ -894,6 +896,13 @@ byte[] pdf = client.render(RenderRequest.ofType("invoice"));</code></pre>
       updateRequiredAssetsBanner();
       showConsoleToast('🧹 Memoria limpiada: Todos los recursos externos vinculados fueron eliminados.');
       renderDynamicPdf();
+    }
+
+    // Text from a template, a URL or an error, made safe to place inside markup.
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[c]);
     }
 
     function removeUploadedAsset(assetName) {
@@ -1308,8 +1317,8 @@ Certified under RFC-3161 Timestamp Authority.]]></text>
           container.innerHTML = `
             <div class="flex items-center gap-2 bg-emerald-950/60 border border-emerald-600/40 px-3 py-1 rounded-lg">
               <span>${icon}</span>
-              <span class="text-emerald-300 font-medium">${session.name}</span>
-              <span class="text-[10px] bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded uppercase font-semibold">${session.provider}</span>
+              <span class="text-emerald-300 font-medium">${escapeHtml(session.name)}</span>
+              <span class="text-[10px] bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded uppercase font-semibold">${escapeHtml(session.provider)}</span>
               <button onclick="ssoLogout()" title="Sign out" class="text-xs text-slate-400 hover:text-red-400 ml-1">✕</button>
             </div>
           `;
@@ -2369,7 +2378,12 @@ Certified under RFC-3161 Timestamp Authority.]]></text>
         toast.className = 'fixed bottom-5 right-5 z-50 bg-slate-900/95 backdrop-blur-md border border-emerald-500/60 text-emerald-300 text-xs px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 transform transition-all duration-300 opacity-0 translate-y-2 pointer-events-none';
         document.body.appendChild(toast);
       }
-      toast.innerHTML = `<span class="text-emerald-400 font-bold">⚡</span> <span>${msg}</span>`;
+      const bolt = document.createElement('span');
+      bolt.className = 'text-emerald-400 font-bold';
+      bolt.textContent = '⚡';
+      const text = document.createElement('span');
+      text.textContent = String(msg ?? '');
+      toast.replaceChildren(bolt, text);
       toast.classList.remove('opacity-0', 'translate-y-2');
       toast.classList.add('opacity-100', 'translate-y-0');
       clearTimeout(window._toastTimeout);
