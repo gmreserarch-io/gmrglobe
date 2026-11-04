@@ -37,7 +37,7 @@ La plataforma ofrece dos entornos web claramente diferenciados:
 ├──────────────────────────────┬──────────────────────────────┤
 │  1. Studio Sandbox (/console)│  2. Portal Clientes (/portal)│
 │  • Diseño de plantillas      │  • Acceso corporativo seguro │
-│  • Asistente de IA Gemini    │  • Autenticación 2FA OTP     │
+│  • Asistente de IA           │  • Autenticación 2FA OTP     │
 │  • Pruebas en memoria volátil│  • Emisión de lotes reales   │
 │  • Descarga de archivos      │  • Gestión de claves de API  │
 └──────────────────────────────┴──────────────────────────────┘
@@ -55,7 +55,7 @@ La plataforma ofrece dos entornos web claramente diferenciados:
 
 El Studio Sandbox (`/console`) le permite crear o importar plantillas de cualquiera de los tres motores.
 
-### 3.1 Uso del Asistente de Inteligencia Artificial (Gemini)
+### 3.1 Uso del Asistente de Inteligencia Artificial
 1. En la pestaña **"📝 Plantilla de Reporte"**, presione el botón **"✨ Asistente IA"**.
 2. Escriba en lenguaje natural las instrucciones de diseño deseadas. Ejemplos:
    * *"Añade un encabezado institucional con fondo azul marino (#003366) y logo a la izquierda."*

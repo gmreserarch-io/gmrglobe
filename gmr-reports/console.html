@@ -194,7 +194,6 @@
           <!-- AI Assistant Toggle Button -->
           <button onclick="toggleAiDrawer()" id="btnToggleAi" class="px-2.5 py-1 rounded-lg bg-purple-950/60 hover:bg-purple-900/60 text-purple-300 border border-purple-500/40 text-[11px] font-semibold transition flex items-center gap-1.5">
             <span>✨</span> <span data-i18n="studio.ai">Asistente IA</span>
-            <span class="text-[9px] px-1 py-0.2 rounded bg-purple-500/20 text-purple-200">Gemini</span>
           </button>
         </div>
       </div>
@@ -446,10 +445,17 @@
           <div data-i18n="keys.active_label" class="text-xs font-semibold text-slate-300">Active tenant secret key:</div>
           <div class="flex items-center gap-3">
             <input type="text" id="activeKeyInput" readonly class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-4 py-2 text-sm font-mono text-emerald-400 focus:outline-none">
+            <span id="activeKeyEnv" class="hidden px-2 py-1 rounded-md text-[11px] font-semibold border"></span>
             <button id="btnCopyKey" onclick="copyActiveKey()" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-lg transition flex items-center gap-1.5 shadow-lg shadow-emerald-500/20">
               <span data-i18n="keys.copy">Copy key</span>
             </button>
           </div>
+          <form onsubmit="event.preventDefault(); connectWithKey();" class="flex items-center gap-3 pt-2 border-t border-slate-800/80">
+            <input type="password" id="connectKeyInput" autocomplete="off" spellcheck="false"
+              data-i18n-placeholder="keys.connect_placeholder" placeholder="Paste a key: gmr_live_…, gmr_sbx_… or gmr_dev_…"
+              class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-4 py-2 text-sm font-mono text-slate-200 focus:outline-none focus:border-emerald-500">
+            <button type="submit" data-i18n="keys.connect" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs rounded-lg transition">Use this key</button>
+          </form>
           <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80 justify-between">
             <span data-i18n-html="keys.auth_hint" class="text-xs text-slate-500">Authenticate requests by passing this token via <code class="text-slate-300 font-mono">X-API-Key</code>.</span>
             <!--
@@ -1227,9 +1233,11 @@ Certified under RFC-3161 Timestamp Authority.]]></text>
       const customTenant = localStorage.getItem('gmr_active_tenant');
 
       if (customKey) {
+        // A key pasted in, or arriving with ?key=, says nothing about its plan: named by its
+        // environment, not as a PRO subscription it may not be.
         let tId = 'tenant-custom';
-        let tName = 'My Subscription';
-        let tPlan = 'PRO';
+        let tName = GMR_I18N.t('keys.my_key', 'My key');
+        let tPlan = null;
 
         if (customTenant) {
           try {
@@ -1246,9 +1254,10 @@ Certified under RFC-3161 Timestamp Authority.]]></text>
         if (!opt) {
           opt = document.createElement('option');
           opt.value = tId;
-          opt.textContent = `${tName} (${tPlan} Tier)`;
           select.appendChild(opt);
         }
+        const env = environmentOf(customKey);
+        opt.textContent = tPlan ? `${tName} (${tPlan} Tier)` : `${tName} · ${env ? env.label : '?'}`;
         select.value = tId;
         const keyInput = document.getElementById('activeKeyInput');
         if (keyInput) keyInput.value = customKey;
@@ -1310,9 +1319,34 @@ Certified under RFC-3161 Timestamp Authority.]]></text>
       }
     }
 
-    let API_BASE = (window.location.hostname.includes('gmrglobe.com') || window.location.hostname.includes('github.io'))
-      ? 'https://api.gmrglobe.com'
-      : '';
+    // Each key belongs to one environment, and its prefix says which: a production key only
+    // opens production, a sandbox key only sandbox. The console used to send every key to
+    // api.gmrglobe.com, so an integrator's gmr_sbx_ key read as "your session is no longer
+    // valid". The designer picks its host the same way (designer/src/core/api.ts).
+    const ENVIRONMENTS = [
+      { prefix: 'gmr_live_', base: 'https://api.gmrglobe.com', label: 'producción' },
+      { prefix: 'gmr_sbx_', base: 'https://sandbox.gmrglobe.com', label: 'sandbox' },
+      { prefix: 'gmr_dev_', base: 'https://dev-api.gmrglobe.com', label: 'dev' },
+    ];
+    // By the host's suffix, not a substring: "gmrglobe.com.example.net" is not the site.
+    const HOST = window.location.hostname;
+    const ON_SITE = HOST === 'gmrglobe.com' || HOST.endsWith('.gmrglobe.com') || HOST.endsWith('.github.io');
+
+    // Where a call that carries no key goes: signing in and creating a sandbox tenant, which
+    // are production's. Off the site (a local checkout), the page's own origin.
+    let API_BASE = ON_SITE ? ENVIRONMENTS[0].base : '';
+
+    function environmentOf(key) {
+      const k = (key || '').trim();
+      return ENVIRONMENTS.find(e => k.startsWith(e.prefix)) || null;
+    }
+
+    // Where a call carrying this key (by default, the active one) goes.
+    function apiBase(key) {
+      if (!ON_SITE) return '';
+      const env = environmentOf(key === undefined ? currentApiKey() : key);
+      return env ? env.base : API_BASE;
+    }
 
     // The key comes from whatever the user signed in with or created. It used to fall
     // back to a hard-coded GROWTH-tier key in five places - a working credential on
@@ -1384,12 +1418,65 @@ Certified under RFC-3161 Timestamp Authority.]]></text>
 
     // A 401 from an endpoint that takes no key is not a dead session, it is a bad request,
     // so the sandbox signup is left alone.
+    //
+    // Nor is a 401 to a request that carried no key - a first visit, before anyone signed in,
+    // used to read as "your session is no longer valid" - or one answering a key that is no
+    // longer the active one: the page's first load, still in flight when a key was pasted in,
+    // came back 401 and threw away the key just connected.
     async function apiFetch(url, opts) {
+      const sent = requestKey(opts);
       const res = await fetch(url, opts);
-      if (res.status === 401 && String(url).indexOf('/tenants/sandbox') === -1) {
+      if (res.status === 401 && String(url).indexOf('/tenants/sandbox') === -1
+          && sent && sent === currentApiKey()) {
         handleDeadKey();
       }
       return res;
+    }
+
+    function requestKey(opts) {
+      const h = opts && opts.headers;
+      if (!h) return '';
+      const v = typeof h.get === 'function' ? h.get('X-API-Key') : (h['X-API-Key'] || h['x-api-key']);
+      return (v || '').trim();
+    }
+
+    // The environment the active key opens, next to it: a key that works against sandbox and
+    // not production is not a broken key, and the badge says so before anything is sent.
+    function showKeyEnvironment(key) {
+      const badge = document.getElementById('activeKeyEnv');
+      if (!badge) return;
+      const env = environmentOf(key);
+      if (!env) { badge.classList.add('hidden'); return; }
+      badge.textContent = env.label;
+      badge.title = env.base;
+      badge.className = 'px-2 py-1 rounded-md text-[11px] font-semibold border ' + (env.prefix === 'gmr_live_'
+        ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
+        : 'bg-amber-500/10 text-amber-300 border-amber-500/30');
+    }
+
+    // Connects this browser with a key the user already has. Only a key whose prefix names an
+    // environment is taken: anything else would be sent to a host chosen by guessing.
+    function connectWithKey() {
+      const input = document.getElementById('connectKeyInput');
+      const key = (input.value || '').trim();
+      if (!environmentOf(key)) {
+        alert(GMR_I18N.t('keys.connect_unknown',
+          'That does not look like a GMR Reports key: it starts with gmr_live_, gmr_sbx_ or gmr_dev_.'));
+        return;
+      }
+      try {
+        localStorage.setItem('gmr_active_api_key', key);
+        localStorage.removeItem('gmr_active_tenant');
+      } catch (e) {
+        // Private windows throw: the key still works for this visit.
+      }
+      input.value = '';
+      deadKeyHandled = false;
+      const banner = document.getElementById('deadKeyBanner');
+      if (banner) banner.remove();
+      tenantKeys['tenant-custom'] = key;
+      handleCustomApiKey();
+      onTenantChanged();
     }
 
     function currentApiKey() {
@@ -1476,7 +1563,7 @@ Certified under RFC-3161 Timestamp Authority.]]></text>
 
         const explanation = changes.length > 0
           ? 'GMR Synthesizer aplicó: ' + changes.join(', ') + '.'
-          : 'Se conservó la estructura de tu plantilla existente. Para transformaciones avanzadas, el Asistente AI utiliza Gemini 2.0 Flash.';
+          : 'Se conservó la estructura de tu plantilla existente. Para transformaciones avanzadas, usa el Asistente IA en linea.';
 
         return {
           intent: 'EDIT_EXISTING',
@@ -1542,7 +1629,7 @@ Certified under RFC-3161 Timestamp Authority.]]></text>
       btnText.innerText = 'Analizando...';
       feedback.classList.remove('hidden');
       feedbackBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-mono bg-purple-500/20 text-purple-300 border border-purple-500/30';
-      feedbackBadge.innerText = '✨ Gemini 2.0 Flash';
+      feedbackBadge.innerText = '✨ Asistente IA';
       feedbackMsg.innerText = 'Detectando intención y preparando edición quirúrgica...';
 
       try {
@@ -1565,7 +1652,7 @@ Certified under RFC-3161 Timestamp Authority.]]></text>
         // An empty API_BASE means same-origin, so it must not gate this call.
         if (!result) {
           try {
-            const res = await apiFetch(`${API_BASE}/api/ai/template-assistant`, {
+            const res = await apiFetch(`${apiBase()}/api/ai/template-assistant`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ prompt, format: selectedFormat, currentJrxml, currentParams, currentData, mode })
@@ -2246,7 +2333,8 @@ Certified under RFC-3161 Timestamp Authority.]]></text>
       const key = tenantKeys[tenantId] || "";
       document.getElementById('activeKeyInput').value = key;
       updateCodeSnippets(key);
-      const serverOrigin = API_BASE || window.location.origin;
+      showKeyEnvironment(key);
+      const serverOrigin = apiBase(key) || window.location.origin;
       // Update snippets
       document.getElementById('codeSnippetTs').textContent = `import { GmrReportsClient } from "@gmresearch/reports-client";\n\nconst client = new GmrReportsClient({\n  baseUrl: "${serverOrigin}",\n  apiKey: "${key}"\n});\n\nconst pdf = await client.getInvoicePdf();`;
       document.getElementById('codeSnippetPy').textContent = `from gmr_reports import GmrReportsClient\n\nclient = GmrReportsClient(\n    base_url="${serverOrigin}",\n    api_key="${key}"\n)\n\npdf_bytes = client.render(report_type="invoice")`;
@@ -2255,7 +2343,7 @@ Certified under RFC-3161 Timestamp Authority.]]></text>
 
     function updateCodeSnippets(key) {
       const activeKey = key || currentApiKey() || "YOUR_API_KEY";
-      const serverOrigin = API_BASE || window.location.origin;
+      const serverOrigin = apiBase(key || currentApiKey()) || window.location.origin;
 
       const tsEl = document.getElementById('codeSnippetTs');
       if (tsEl) {
@@ -2331,7 +2419,7 @@ Certified under RFC-3161 Timestamp Authority.]]></text>
           data = data && typeof data === 'object' ? (data.data && Array.isArray(data.data) ? data.data : [data]) : [];
         }
         const activeKey = currentApiKey();
-        if (!activeKey && API_BASE) {
+        if (!activeKey && ON_SITE) {
           // This host renders through the authenticated product plane. Without a key the
           // request is a 401, and "401" on screen reads as a broken page rather than as
           // the posture it is. The public showcase is sandbox.gmrglobe.com, which renders
@@ -2339,7 +2427,7 @@ Certified under RFC-3161 Timestamp Authority.]]></text>
           throw new Error('Se necesita una API key. Inicia sesion, o prueba sin registro en sandbox.gmrglobe.com');
         }
 
-        const res = await apiFetch(`${API_BASE}/api/reports/render`, {
+        const res = await apiFetch(`${apiBase()}/api/reports/render`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -2352,6 +2440,7 @@ Certified under RFC-3161 Timestamp Authority.]]></text>
             outputFormat: 'pdf',
             parameters: params,
             data: data,
+            ...(selectedFormat === 'crystal' && savedSubreportData ? { subreportData: savedSubreportData } : {}),
             resources: uploadedAssets
           })
         });
@@ -2410,7 +2499,7 @@ Certified under RFC-3161 Timestamp Authority.]]></text>
         return;
       }
       try {
-        const res = await apiFetch(`${API_BASE}/api/reports/render?type=invoice&output=xlsx`, {
+        const res = await apiFetch(`${apiBase()}/api/reports/render?type=invoice&output=xlsx`, {
           headers: { 'X-API-Key': activeKey }
         });
         if (!res.ok) {
@@ -2452,11 +2541,13 @@ Certified under RFC-3161 Timestamp Authority.]]></text>
     }
 
     async function refreshUsage() {
-      const tenantId = document.getElementById('tenantSelect').value;
       try {
+        // The key says whose usage it is (/me). The selector's id did not: a key pasted in,
+        // or arriving with ?key=, sits under the made-up id "tenant-custom", and asking for
+        // that tenant's usage answered 401.
         const activeKey = currentApiKey();
-        const res = await apiFetch(`${API_BASE}/api/saas/tenants/${encodeURIComponent(tenantId)}/usage`,
-          activeKey ? { headers: { 'X-API-Key': activeKey } } : {});
+        if (!activeKey) { showUsageUnavailable(); return; }
+        const res = await apiFetch(`${apiBase()}/api/saas/tenants/me/usage`, { headers: { 'X-API-Key': activeKey } });
         if (res.ok) {
           hideUsageError();
           const data = await res.json();
@@ -2650,6 +2741,28 @@ Certified under RFC-3161 Timestamp Authority.]]></text>
 
     // El .rpt que el usuario acaba de soltar, a la espera de que pulse Convertir.
     let pendingBinaryRpt = null;
+    // Las filas que guardó cada subinforme del último .rpt convertido, por nombre. Viajan
+    // con el render de Crystal y se quedan en esta página: el servidor no guarda ninguna.
+    let savedSubreportData = null;
+
+    // Las filas con que se imprimió el informe por última vez, si Crystal las guardó en el
+    // fichero. null si no hay o si el servidor no sabe leerlas: la conversión vale igual.
+    async function readSavedRptData(file, key) {
+      try {
+        const res = await apiFetch(`${apiBase()}/api/reports/convert/data`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/octet-stream', 'X-API-Key': key },
+          body: file
+        });
+        if (!res.ok) return null;
+        const d = await res.json();
+        const rows = Array.isArray(d.rows) ? d.rows : [];
+        const subreports = d.subreports && typeof d.subreports === 'object' ? d.subreports : {};
+        return rows.length || Object.keys(subreports).length ? { rows, subreports } : null;
+      } catch (e) {
+        return null;
+      }
+    }
 
     async function convertPendingRpt() {
       if (!pendingBinaryRpt) return;
@@ -2670,7 +2783,7 @@ Certified under RFC-3161 Timestamp Authority.]]></text>
 
       try {
         const name = pendingBinaryRpt.name.replace(/\.rpt$/i, '');
-        const res = await apiFetch(`${API_BASE}/api/reports/convert?name=${encodeURIComponent(name)}`, {
+        const res = await apiFetch(`${apiBase()}/api/reports/convert?name=${encodeURIComponent(name)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/octet-stream', 'X-API-Key': key },
           body: pendingBinaryRpt
@@ -2699,10 +2812,26 @@ Certified under RFC-3161 Timestamp Authority.]]></text>
         const selector = document.getElementById('templateFormatSelect');
         if (selector) selector.value = 'crystal';
 
+        // Si el .rpt se guardó con datos, el informe se ve con sus propias filas en lugar
+        // de con las de ejemplo: las del principal en el editor, las de cada subinforme
+        // aparte, porque cada uno hizo su propia consulta.
+        status.textContent = 'Leyendo los datos guardados...';
+        const saved = await readSavedRptData(pendingBinaryRpt, key);
+        savedSubreportData = null;
+        let withData = '';
+        if (saved) {
+          document.getElementById('dataInput').value = JSON.stringify(saved.rows, null, 2);
+          const subs = Object.keys(saved.subreports).length;
+          if (subs) savedSubreportData = saved.subreports;
+          withData = ` Con sus datos guardados: ${saved.rows.length} filas`
+            + (subs ? ` y ${subs} subinforme${subs > 1 ? 's' : ''} con las suyas` : '')
+            + '. Pulsa Renderizar para verlo.';
+        }
+
         closeBinaryRptModal();
-        showConsoleToast(omitted
+        showConsoleToast((omitted
           ? `Convertido. No se trasladó: ${omitted}. Revisa antes de publicar.`
-          : 'Convertido. La definición está en el editor, lista para renderizar.');
+          : 'Convertido. La definición está en el editor, lista para renderizar.') + withData);
         pendingBinaryRpt = null;
       } catch (e) {
         status.textContent = 'Error de red: ' + e.message;
@@ -2720,6 +2849,8 @@ Certified under RFC-3161 Timestamp Authority.]]></text>
 
     function loadTemplateFile(file) {
       const filename = file.name.toLowerCase();
+      // Otro fichero: las filas de los subinformes del anterior ya no le corresponden.
+      savedSubreportData = null;
 
       // Control de Seguridad & Antivirus: Inspección de Magic Bytes
       const headerSlice = file.slice(0, 8);
@@ -3235,7 +3366,7 @@ Certified under RFC-3161 Timestamp Authority.]]></text>
       saveBtn.innerHTML = '<span>⏳</span> Guardando...';
 
       try {
-        const response = await apiFetch(`${API_BASE}/api/reports/templates`, {
+        const response = await apiFetch(`${apiBase()}/api/reports/templates`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -3285,7 +3416,7 @@ Certified under RFC-3161 Timestamp Authority.]]></text>
       const badge = document.getElementById('savedTemplatesCountBadge');
 
       try {
-        const res = await apiFetch(`${API_BASE}/api/reports/templates`, {
+        const res = await apiFetch(`${apiBase()}/api/reports/templates`, {
           headers: { 'X-API-Key': apiKey }
         });
         if (!res.ok) return;
@@ -3323,7 +3454,7 @@ Certified under RFC-3161 Timestamp Authority.]]></text>
       const apiKey = currentApiKey();
 
       try {
-        const res = await apiFetch(`${API_BASE}/api/reports/templates/${encodeURIComponent(name)}`, {
+        const res = await apiFetch(`${apiBase()}/api/reports/templates/${encodeURIComponent(name)}`, {
           headers: { 'X-API-Key': apiKey }
         });
         if (!res.ok) throw new Error('Plantilla no encontrada');
@@ -3360,12 +3491,15 @@ Certified under RFC-3161 Timestamp Authority.]]></text>
     let aiPreviewPendingResult = null;
 
     /**
-     * Where the answer came from, named honestly. Anything that was not Gemini used to be
-     * labelled "GMR Smart Synthesizer", including answers from the backend, so a backend
-     * reply looked as though the assistant had never run.
+     * Where the answer came from, named honestly. Anything that was not the online assistant
+     * used to be labelled "GMR Smart Synthesizer", including answers from the backend, so a
+     * backend reply looked as though the assistant had never run.
+     *
+     * The online assistant is named as such, never by vendor: the server picks among several
+     * models per request. 'gemini-ai' is what a server from before that answers.
      */
     function aiSourceLabel(source) {
-      if (source === 'gemini-ai') return '✨ Gemini 2.0 Flash';
+      if (source === 'ai' || source === 'gemini-ai') return '✨ Asistente IA';
       if (source === 'backend-ai') return '✨ Asistente del servidor';
       if (source === 'offline-catalog') return '📚 Catalogo sin conexion';
       return '⚡ GMR Smart Synthesizer';
