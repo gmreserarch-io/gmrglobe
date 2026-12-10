@@ -145,6 +145,7 @@
       <div class="nav-right">
         <a href="/#productos" data-es="Todos los productos" data-en="All products">Todos los productos</a>
         <a href="#tutorial" data-es="Cómo entrar" data-en="How to join">Cómo entrar</a>
+        <a href="#marketplaces" data-es="Marketplaces" data-en="Marketplaces">Marketplaces</a>
         <a href="#capacidades" data-es="Qué hace" data-en="Capabilities">Qué hace</a>
         <div class="lang" role="group" aria-label="Idioma">
           <button type="button" data-lang="es" aria-pressed="true">ES</button>
@@ -279,10 +280,56 @@
 
         <div class="note">
           <strong data-es="Condiciones del Beta público:" data-en="Public beta terms:">Condiciones del Beta público:</strong>
-          <span data-es=" durante la fase beta el acceso se gestiona sin coste y sin SLA comercial formal; los datos y la memoria técnica quedan aislados por organización y el código generado pertenece al cliente. Próximamente también estará disponible mediante contratación directa en AWS Marketplace."
-                data-en=" during the beta phase access is provided at no charge and without a formal commercial SLA; data and technical memory are isolated per organisation and generated code belongs to the customer. Direct subscription via AWS Marketplace will follow.">
-            durante la fase beta el acceso se gestiona sin coste y sin SLA comercial formal; los datos y la memoria técnica quedan aislados por organización y el código generado pertenece al cliente. Próximamente también estará disponible mediante contratación directa en AWS Marketplace.
+          <span data-es=" durante la fase beta el acceso se gestiona sin coste y sin SLA comercial formal; los datos y la memoria técnica quedan aislados por organización y el código generado pertenece al cliente."
+                data-en=" during the beta phase access is provided at no charge and without a formal commercial SLA; data and technical memory are isolated per organisation and generated code belongs to the customer.">
+            durante la fase beta el acceso se gestiona sin coste y sin SLA comercial formal; los datos y la memoria técnica quedan aislados por organización y el código generado pertenece al cliente.
           </span>
+        </div>
+      </div>
+    </section>
+
+    <section id="marketplaces">
+      <div class="wrap">
+        <h2 data-es="Acceso desde directorios y marketplaces" data-en="Access from directories and marketplaces">Acceso desde directorios y marketplaces</h2>
+        <p class="section-lede"
+           data-es="Además del alta directa por correo, puedes descubrir e instalar GMR-Plexus desde los registros habilitados y consultar el estado de publicación en los marketplaces cloud."
+           data-en="In addition to direct email onboarding, you can discover and connect GMR-Plexus from enabled registries and check the publication status across cloud marketplaces.">
+          Además del alta directa por correo, puedes descubrir e instalar GMR-Plexus desde los registros habilitados y consultar el estado de publicación en los marketplaces cloud.
+        </p>
+
+        <div class="steps">
+          <article class="step">
+            <div class="step-head">
+              <span class="badge-beta" data-es="Habilitado" data-en="Live">Habilitado</span>
+              <h3 data-es="Official MCP Registry (com.gmrglobe/gmr-plexus)" data-en="Official MCP Registry (com.gmrglobe/gmr-plexus)">Official MCP Registry (<code>com.gmrglobe/gmr-plexus</code>)</h3>
+            </div>
+            <p data-es="GMR-Plexus está publicado y verificado por dominio (gmrglobe.com) en el registro oficial de Model Context Protocol (registry.modelcontextprotocol.io) en versión 1.0.0-beta."
+               data-en="GMR-Plexus is published and domain-verified (gmrglobe.com) in the official Model Context Protocol registry (registry.modelcontextprotocol.io) as version 1.0.0-beta.">
+              GMR-Plexus está publicado y verificado por dominio (<code>gmrglobe.com</code>) en el registro oficial de Model Context Protocol (<code>registry.modelcontextprotocol.io</code>) en versión <code>1.0.0-beta</code>.
+            </p>
+            <ul>
+              <li data-es="1. Busca «com.gmrglobe/gmr-plexus» en el catálogo MCP de tu cliente compatible (Claude Code, Cursor, VS Code o Antigravity) o consulta el registro oficial." data-en="1. Search for 'com.gmrglobe/gmr-plexus' in your compatible MCP client catalogue (Claude Code, Cursor, VS Code or Antigravity) or inspect the official registry.">1. Busca <code>com.gmrglobe/gmr-plexus</code> en el catálogo MCP de tu cliente compatible (Claude Code, Cursor, VS Code o Antigravity) o consulta el registro oficial.</li>
+              <li data-es="2. Instala el servidor remoto Streamable HTTP (https://plexus.gmrglobe.com/mcp)." data-en="2. Install the remote Streamable HTTP server (https://plexus.gmrglobe.com/mcp).">2. Instala el servidor remoto Streamable HTTP (<code>https://plexus.gmrglobe.com/mcp</code>).</li>
+              <li data-es="3. Cuando tu cliente solicite el secreto Authorization, ingresa tu clave Bearer del programa Beta público (Paso 1)." data-en="3. When your client prompts for the Authorization secret, enter your public beta Bearer key (Step 1).">3. Cuando tu cliente solicite el secreto <code>Authorization</code>, ingresa tu clave Bearer del programa Beta público (Paso 1).</li>
+            </ul>
+            <pre><code>curl -s "https://registry.modelcontextprotocol.io/v0.1/servers?search=gmr-plexus"</code></pre>
+            <p style="margin-top:12px">
+              <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=gmr-plexus" target="_blank" rel="noopener"
+                 data-es="Ver ficha en el Official MCP Registry →"
+                 data-en="View listing in the Official MCP Registry →">Ver ficha en el Official MCP Registry &rarr;</a>
+            </p>
+          </article>
+
+          <article class="step" style="opacity:.82">
+            <div class="step-head">
+              <span class="eyebrow" data-es="Próximamente" data-en="Coming soon">Próximamente</span>
+              <h3 data-es="AWS Marketplace, Azure Marketplace y GitHub Marketplace" data-en="AWS Marketplace, Azure Marketplace &amp; GitHub Marketplace">AWS Marketplace, Azure Marketplace y GitHub Marketplace</h3>
+            </div>
+            <p data-es="La integración técnica de onboarding, entitlements y metering ya está lista en producción. Una vez completada la revisión comercial de cada tienda, podrás contratar GMR-Plexus directamente con tu facturación corporativa (incluyendo AWS EDP y Microsoft Partner Center)."
+               data-en="Technical onboarding, entitlements and metering integration is ready in production. Once each store's commercial review completes, you will be able to subscribe to GMR-Plexus directly through your corporate cloud billing (including AWS EDP and Microsoft Partner Center).">
+              La integración técnica de onboarding, entitlements y metering ya está lista en producción. Una vez completada la revisión comercial de cada tienda, podrás contratar GMR-Plexus directamente con tu facturación corporativa (incluyendo AWS EDP y Microsoft Partner Center).
+            </p>
+          </article>
         </div>
       </div>
     </section>
