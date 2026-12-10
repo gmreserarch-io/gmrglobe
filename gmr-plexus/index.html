@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GMR-Plexus — Beta público · GMResearch-US LLC</title>
+  <meta name="description" content="Guía de acceso al programa Beta público de GMR-Plexus: consultoría de arquitectura, auditoría de código legado y software factory asistidos por agentes.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="canonical" href="https://gmrglobe.com/gmr-plexus/">
+  <style>
+    :root {
+      --ink-0: #030712;
+      --ink-1: #0b1120;
+      --ink-2: #111827;
+      --line: rgba(148, 163, 184, .16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --faint: #64748b;
+      --violet: #a78bfa;
+      --violet-mid: #8b5cf6;
+      --emerald: #34d399;
+      --emerald-bg: rgba(16, 185, 129, .14);
+      --emerald-bd: rgba(52, 211, 153, .35);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(900px 520px at 80% -10%, rgba(139, 92, 246, .16), transparent 60%), var(--ink-0);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--violet); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(3, 7, 18, .82);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px; gap: 16px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; color: var(--text); letter-spacing: -.02em; }
+    .brand:hover { text-decoration: none; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--emerald), var(--violet-mid)); }
+    .nav-right { display: flex; align-items: center; gap: 18px; font-size: .92rem; }
+    .nav-right a { color: var(--muted); }
+    .nav-right a:hover { color: var(--text); text-decoration: none; }
+    .lang-btn {
+      background: var(--ink-1); color: var(--text); border: 1px solid var(--line);
+      border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .lang-btn:hover { border-color: rgba(167, 139, 250, .5); }
+
+    .hero { padding: 64px 0 40px; border-bottom: 1px solid var(--line); }
+    .badge-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .badge-beta {
+      display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+      color: #a7f3d0; background: var(--emerald-bg); border: 1px solid var(--emerald-bd);
+    }
+    .eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); font-weight: 700; }
+    h1 { font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1.12; margin: 0 0 16px; letter-spacing: -.03em; }
+    .lede { font-size: 1.1rem; color: var(--muted); max-width: 740px; margin: 0 0 28px; }
+    .actions { display: flex; gap: 14px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px;
+      border-radius: 12px; font-weight: 700; font-size: .95rem; text-decoration: none;
+      border: 1px solid var(--line); transition: transform .16s, border-color .16s;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-2px); }
+    .btn.primary { background: linear-gradient(135deg, var(--violet-mid), #6d28d9); color: #fff; border-color: transparent; }
+    .btn.secondary { background: var(--ink-1); color: var(--text); }
+    .btn.secondary:hover { border-color: rgba(167, 139, 250, .5); }
+
+    section { padding: 52px 0; border-bottom: 1px solid var(--line); }
+    section:last-of-type { border-bottom: none; }
+    h2 { font-size: 1.65rem; margin: 0 0 10px; letter-spacing: -.02em; }
+    .section-lede { color: var(--muted); margin: 0 0 28px; max-width: 720px; }
+
+    .steps { display: grid; gap: 18px; }
+    .step {
+      position: relative; border: 1px solid var(--line); border-radius: 16px;
+      background: var(--ink-1); padding: 24px 26px;
+    }
+    .step-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .step-num {
+      width: 30px; height: 30px; border-radius: 50%; flex: none;
+      display: grid; place-items: center; font-weight: 800; font-size: 13px;
+      background: rgba(139, 92, 246, .18); color: var(--violet); border: 1px solid rgba(167, 139, 250, .35);
+    }
+    .step h3 { margin: 0; font-size: 1.12rem; }
+    .step p { margin: 0 0 12px; color: var(--muted); font-size: .96rem; }
+    .step p:last-child { margin-bottom: 0; }
+    .step ul { margin: 8px 0 0 18px; padding: 0; color: var(--muted); font-size: .95rem; }
+    .step li { margin-bottom: 6px; }
+
+    pre {
+      margin: 12px 0 0; padding: 14px 16px; border-radius: 12px;
+      background: #020617; border: 1px solid var(--line);
+      overflow-x: auto; font-size: 13px; line-height: 1.5; color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: .9em; color: #c4b5fd;
+    }
+    pre code { color: inherit; font-size: inherit; }
+
+    .caps { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .cap { border: 1px solid var(--line); border-radius: 14px; background: var(--ink-1); padding: 20px; }
+    .cap h3 { margin: 0 0 8px; font-size: 1.02rem; }
+    .cap p { margin: 0; color: var(--muted); font-size: .92rem; }
+
+    .note {
+      margin-top: 20px; padding: 16px 20px; border-radius: 12px;
+      background: rgba(16, 185, 129, .07); border: 1px solid var(--emerald-bd);
+      color: #cbd5e1; font-size: .93rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--line); padding: 32px 0 48px;
+      color: var(--faint); font-size: .88rem;
+    }
+    .foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .foot-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .foot-links a { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="/">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>GMResearch</span>
+      </a>
+      <div class="nav-right">
+        <a href="/#productos" data-es="Todos los productos" data-en="All products">Todos los productos</a>
+        <a href="#tutorial" data-es="Cómo entrar" data-en="How to join">Cómo entrar</a>
+        <a href="#capacidades" data-es="Qué hace" data-en="Capabilities">Qué hace</a>
+        <button class="lang-btn" id="langToggle" type="button">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div class="wrap">
+        <div class="badge-row">
+          <span class="badge-beta" data-es="Beta público" data-en="Public beta">Beta público</span>
+          <span class="eyebrow" data-es="Arquitectura · Legado · DevSecOps · Software Factory" data-en="Architecture · Legacy · DevSecOps · Software Factory">Arquitectura · Legado · DevSecOps · Software Factory</span>
+        </div>
+        <h1>GMR-Plexus</h1>
+        <p class="lede"
+           data-es="Plataforma de ingeniería asistida por agentes que produce arquitectura C4, ADRs, auditorías de código legado y código ejecutable validado en sandboxes aislados sin red, con escaneo de seguridad y firma criptográfica de entregables."
+           data-en="An agent-assisted engineering platform that produces C4 architectures, ADRs, legacy code audits and runnable code validated in network-isolated sandboxes, with security scanning and cryptographic signing of deliverables.">
+          Plataforma de ingeniería asistida por agentes que produce arquitectura C4, ADRs, auditorías de código legado y código ejecutable validado en sandboxes aislados sin red, con escaneo de seguridad y firma criptográfica de entregables.
+        </p>
+        <div class="actions">
+          <a class="btn primary" href="mailto:support@gmrglobe.com?subject=Acceso%20Beta%20GMR-Plexus&amp;body=Hola%20equipo%20GMR%2C%0A%0AQuisiera%20solicitar%20acceso%20al%20programa%20Beta%20p%C3%BAblico%20de%20GMR-Plexus.%0A-%20Organizaci%C3%B3n%3A%20%0A-%20Caso%20de%20uso%20principal%20(arquitectura%20%2F%20legado%20%2F%20QA%20%2F%20factory)%3A%20%0A-%20Cliente%20MCP%20o%20API%20que%20usamos%3A%20%0A">
+            <span data-es="Solicitar acceso al Beta público" data-en="Request public beta access">Solicitar acceso al Beta público</span>
+            <span>&rarr;</span>
+          </a>
+          <a class="btn secondary" href="#tutorial" data-es="Ver tutorial de incorporación" data-en="Read onboarding tutorial">Ver tutorial de incorporación</a>
+        </div>
+      </div>
+    </div>
+
+    <section id="tutorial">
+      <div class="wrap">
+        <h2 data-es="Cómo ingresar al programa Beta público" data-en="How to join the public beta">Cómo ingresar al programa Beta público</h2>
+        <p class="section-lede"
+           data-es="El acceso al programa beta es gratuito y requiere una clave de API asignada a tu organización. Sigue estos cinco pasos para empezar a trabajar con GMR-Plexus desde tu entorno de desarrollo o por API REST."
+           data-en="Access to the public beta is free and requires an API key issued to your organisation. Follow these five steps to start working with GMR-Plexus from your development environment or over REST.">
+          El acceso al programa beta es gratuito y requiere una clave de API asignada a tu organización. Sigue estos cinco pasos para empezar a trabajar con GMR-Plexus desde tu entorno de desarrollo o por API REST.
+        </p>
+
+        <div class="steps">
+          <article class="step">
+            <div class="step-head">
+              <span class="step-num">1</span>
+              <h3 data-es="Solicita tu alta en el programa Beta" data-en="Request your beta onboarding">Solicita tu alta en el programa Beta</h3>
+            </div>
+            <p data-es="Escríbenos a support@gmrglobe.com desde tu correo corporativo con asunto «Acceso Beta GMR-Plexus» e indícanos:"
+               data-en="Write to support@gmrglobe.com from your work email with the subject 'GMR-Plexus Beta Access' and include:">
+              Escríbenos a <a href="mailto:support@gmrglobe.com?subject=Acceso%20Beta%20GMR-Plexus">support@gmrglobe.com</a> desde tu correo corporativo con asunto «Acceso Beta GMR-Plexus» e indícanos:
+            </p>
+            <ul>
+              <li data-es="Nombre de tu organización y persona de contacto técnico." data-en="Your organisation name and technical contact.">Nombre de tu organización y persona de contacto técnico.</li>
+              <li data-es="Caso de uso principal (arquitectura, modernización de legado, aceleración QA o software factory)." data-en="Primary use case (architecture, legacy modernisation, QA acceleration or software factory).">Caso de uso principal (arquitectura, modernización de legado, aceleración QA o software factory).</li>
+              <li data-es="Cliente que vas a conectar (Claude Code, Cursor, Antigravity, Windsurf o cliente HTTP/CI propio)." data-en="Client you plan to connect (Claude Code, Cursor, Antigravity, Windsurf or your own HTTP/CI client).">Cliente que vas a conectar (Claude Code, Cursor, Antigravity, Windsurf o cliente HTTP/CI propio).</li>
+            </ul>
+            <p style="margin-top:12px"
+               data-es="El equipo de ingeniería te responderá con tu identificador de organización (org_id) y tu clave de acceso (gmr_...)."
+               data-en="Our engineering team will reply with your organisation identifier (org_id) and your access key (gmr_...).">
+              El equipo de ingeniería te responderá con tu identificador de organización (<code>org_id</code>) y tu clave de acceso (<code>gmr_...</code>).
+            </p>
+          </article>
+
+          <article class="step">
+            <div class="step-head">
+              <span class="step-num">2</span>
+              <h3 data-es="Comprueba la disponibilidad del servicio" data-en="Verify service availability">Comprueba la disponibilidad del servicio</h3>
+            </div>
+            <p data-es="Antes de configurar tu cliente, puedes verificar desde terminal que el servicio en producción responde correctamente sobre HTTPS:"
+               data-en="Before configuring your client, you can verify from a terminal that the production service responds over HTTPS:">
+              Antes de configurar tu cliente, puedes verificar desde terminal que el servicio en producción responde correctamente sobre HTTPS:
+            </p>
+            <pre><code>curl -s https://plexus.gmrglobe.com/healthz
+# Respuesta esperada:
+# {"status":"healthy","service":"gmr-plexus-swarm"}</code></pre>
+          </article>
+
+          <article class="step">
+            <div class="step-head">
+              <span class="step-num">3</span>
+              <h3 data-es="Conecta GMR-Plexus en tu cliente MCP o vía API REST" data-en="Connect GMR-Plexus in your MCP client or over REST">Conecta GMR-Plexus en tu cliente MCP o vía API REST</h3>
+            </div>
+            <p data-es="GMR-Plexus expone 16 herramientas por protocolo MCP (Streamable HTTP) en https://plexus.gmrglobe.com/mcp. Añade este bloque en la configuración MCP de tu IDE o agente:"
+               data-en="GMR-Plexus exposes 16 tools over MCP (Streamable HTTP) at https://plexus.gmrglobe.com/mcp. Add this block to your IDE or agent MCP configuration:">
+              GMR-Plexus expone 16 herramientas por protocolo MCP (Streamable HTTP) en <code>https://plexus.gmrglobe.com/mcp</code>. Añade este bloque en la configuración MCP de tu IDE o agente:
+            </p>
+            <pre><code>{
+  "mcpServers": {
+    "gmr-plexus": {
+      "url": "https://plexus.gmrglobe.com/mcp",
+      "headers": {
+        "Authorization": "Bearer &lt;TU_API_KEY&gt;"
+      }
+    }
+  }
+}</code></pre>
+            <p style="margin-top:12px"
+               data-es="Si prefieres integrarlo desde CI/CD o un script, también puedes invocar la API REST enviando el mismo encabezado Authorization: Bearer <TU_API_KEY>."
+               data-en="If you prefer integrating from CI/CD or a script, you can also call the REST API with the same Authorization: Bearer <YOUR_API_KEY> header.">
+              Si prefieres integrarlo desde CI/CD o un script, también puedes invocar la API REST enviando el mismo encabezado <code>Authorization: Bearer &lt;TU_API_KEY&gt;</code>.
+            </p>
+          </article>
+
+          <article class="step">
+            <div class="step-head">
+              <span class="step-num">4</span>
+              <h3 data-es="Lanza tu primera consultoría o auditoría" data-en="Run your first consulting or audit job">Lanza tu primera consultoría o auditoría</h3>
+            </div>
+            <p data-es="Una vez conectado el servidor MCP, pide a tu asistente que invoque cualquiera de las herramientas principales según tu objetivo:"
+               data-en="Once the MCP server is connected, ask your assistant to invoke any of the core tools depending on your goal:">
+              Una vez conectado el servidor MCP, pide a tu asistente que invoque cualquiera de las herramientas principales según tu objetivo:
+            </p>
+            <ul>
+              <li><code>run_gmr_consulting</code> — <span data-es="diseño de arquitectura C4, ADRs, análisis de riesgos y diagramas editables." data-en="C4 architecture design, ADRs, risk analysis and editable diagrams.">diseño de arquitectura C4, ADRs, análisis de riesgos y diagramas editables.</span></li>
+              <li><code>audit_gmr_legacy_code</code> — <span data-es="auditoría de código legado, deuda técnica, vulnerabilidades y plan de modernización." data-en="legacy code audit, technical debt, vulnerabilities and modernisation plan.">auditoría de código legado, deuda técnica, vulnerabilidades y plan de modernización.</span></li>
+              <li><code>scaffold_gmr_codebase</code> — <span data-es="síntesis de código ejecutable con pruebas validadas en sandboxes aislados sin red." data-en="runnable codebase synthesis with tests validated in network-isolated sandboxes.">síntesis de código ejecutable con pruebas validadas en sandboxes aislados sin red.</span></li>
+              <li><code>get_project_status</code> &amp; <code>download_project_artifacts</code> — <span data-es="seguimiento en tiempo real y descarga del paquete de entregables." data-en="live progress tracking and download of the deliverable bundle.">seguimiento en tiempo real y descarga del paquete de entregables.</span></li>
+            </ul>
+          </article>
+
+          <article class="step">
+            <div class="step-head">
+              <span class="step-num">5</span>
+              <h3 data-es="Verifica tus entregables y comparte feedback" data-en="Verify your deliverables and share feedback">Verifica tus entregables y comparte feedback</h3>
+            </div>
+            <p data-es="Cada paquete generado pasa por la puerta de egreso (escaneo YARA/ClamAV, control anti-corrupción y anti-secretos) e incluye MANIFEST.sha256.json firmado en sobre DSSE con AWS KMS para validar su integridad."
+               data-en="Every generated bundle passes through the egress gate (YARA/ClamAV scanning, anti-corruption and secret checks) and includes MANIFEST.sha256.json signed in an AWS KMS DSSE envelope so you can verify its integrity.">
+              Cada paquete generado pasa por la puerta de egreso (escaneo YARA/ClamAV, control anti-corrupción y anti-secretos) e incluye <code>MANIFEST.sha256.json</code> firmado en sobre DSSE con AWS KMS para validar su integridad.
+            </p>
+          </article>
+        </div>
+
+        <div class="note">
+          <strong data-es="Condiciones del Beta público:" data-en="Public beta terms:">Condiciones del Beta público:</strong>
+          <span data-es=" durante la fase beta el acceso se gestiona sin coste y sin SLA comercial formal; los datos y la memoria técnica quedan aislados por organización y el código generado pertenece al cliente. Próximamente también estará disponible mediante contratación directa en AWS Marketplace."
+                data-en=" during the beta phase access is provided at no charge and without a formal commercial SLA; data and technical memory are isolated per organisation and generated code belongs to the customer. Direct subscription via AWS Marketplace will follow.">
+            durante la fase beta el acceso se gestiona sin coste y sin SLA comercial formal; los datos y la memoria técnica quedan aislados por organización y el código generado pertenece al cliente. Próximamente también estará disponible mediante contratación directa en AWS Marketplace.
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section id="capacidades">
+      <div class="wrap">
+        <h2 data-es="Qué incluye GMR-Plexus" data-en="What GMR-Plexus includes">Qué incluye GMR-Plexus</h2>
+        <p class="section-lede"
+           data-es="Operado en producción sobre arquitectura Multi-AZ en AWS con cifrado TLS 1.3, aislamiento de ejecución y trazabilidad completa."
+           data-en="Run in production on an AWS Multi-AZ architecture with TLS 1.3 encryption, execution isolation and full traceability.">
+          Operado en producción sobre arquitectura Multi-AZ en AWS con cifrado TLS 1.3, aislamiento de ejecución y trazabilidad completa.
+        </p>
+        <div class="caps">
+          <div class="cap">
+            <h3 data-es="Arquitectura y ADRs" data-en="Architecture &amp; ADRs">Arquitectura y ADRs</h3>
+            <p data-es="Modelos C4, diagramas Draw.io, decisiones arquitectónicas trazables y estimaciones de proyecto." data-en="C4 models, Draw.io diagrams, traceable architectural decisions and project estimates.">Modelos C4, diagramas Draw.io, decisiones arquitectónicas trazables y estimaciones de proyecto.</p>
+          </div>
+          <div class="cap">
+            <h3 data-es="Software Factory aislada" data-en="Isolated Software Factory">Software Factory aislada</h3>
+            <p data-es="Generación y compilación real en sandboxes Docker sin red (Python, Java, Node, Go, .NET, Rust, Web e IaC)." data-en="Real generation and compilation in network-isolated Docker sandboxes (Python, Java, Node, Go, .NET, Rust, Web and IaC).">Generación y compilación real en sandboxes Docker sin red (Python, Java, Node, Go, .NET, Rust, Web e IaC).</p>
+          </div>
+          <div class="cap">
+            <h3 data-es="Seguridad de entregables" data-en="Deliverable security">Seguridad de entregables</h3>
+            <p data-es="Escaneo offline de malware, secretos y CVEs con bucle automático de remediación y firma DSSE/KMS." data-en="Offline malware, secret and CVE scanning with automated remediation loops and DSSE/KMS signing.">Escaneo offline de malware, secretos y CVEs con bucle automático de remediación y firma DSSE/KMS.</p>
+          </div>
+          <div class="cap">
+            <h3 data-es="Auditoría de legado y QA" data-en="Legacy audit &amp; QA">Auditoría de legado y QA</h3>
+            <p data-es="Evaluación de repositorios existentes, detección de deriva en infraestructura y pruebas negativas de seguridad." data-en="Assessment of existing repositories, infrastructure drift detection and negative security testing.">Evaluación de repositorios existentes, detección de deriva en infraestructura y pruebas negativas de seguridad.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <span>&copy; 2026 GMResearch-US LLC</span>
+      <div class="foot-links">
+        <a href="/">gmrglobe.com</a>
+        <a href="/gmr-reports/privacy/" data-es="Privacidad" data-en="Privacy">Privacidad</a>
+        <a href="/gmr-reports/terms/" data-es="Términos" data-en="Terms">Términos</a>
+        <a href="/gmr-reports/sla/">SLA</a>
+        <a href="mailto:support@gmrglobe.com">support@gmrglobe.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var lang = (navigator.language || "es").toLowerCase().startsWith("en") ? "en" : "es";
+      var btn = document.getElementById("langToggle");
+      function apply(l) {
+        lang = l;
+        document.documentElement.lang = l;
+        btn.textContent = l === "es" ? "EN" : "ES";
+        document.querySelectorAll("[data-es][data-en]").forEach(function (el) {
+          el.textContent = el.getAttribute("data-" + l);
+        });
+      }
+      btn.addEventListener("click", function () { apply(lang === "es" ? "en" : "es"); });
+      apply(lang);
+    })();
+  </script>
+</body>
+</html>
