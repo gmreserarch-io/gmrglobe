@@ -273,10 +273,17 @@
     }
     a.product:hover { border-color: rgba(167,139,250,.5); transform: translateY(-3px); }
     .product .eyebrow-sm { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); font-weight: 700; }
-    .product h3 { font-size: 1.45rem; font-weight: 800; margin: 14px 0 6px; letter-spacing: -.01em; }
+    .product-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 6px; }
+    .product h3 { font-size: 1.45rem; font-weight: 800; margin: 0; letter-spacing: -.01em; }
+    .badge-beta {
+      display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+      color: #a7f3d0; background: rgba(16,185,129,.14); border: 1px solid rgba(52,211,153,.35);
+    }
     .product .tag { color: var(--violet); font-weight: 600; margin: 0 0 16px; }
     .product p { color: var(--muted); margin: 0; flex: 1; font-size: .97rem; }
     .product .go { margin-top: 22px; font-weight: 700; color: var(--violet); font-size: .93rem; }
+    .product[data-status="beta"]::before { background: linear-gradient(90deg, #34d399, var(--violet-mid), transparent); }
     .product[data-status="coming"] { opacity: .68; }
     .product[data-status="coming"]::before { background: linear-gradient(90deg, var(--faint), transparent); }
     .product[data-status="coming"] .go { color: var(--faint); }
@@ -474,14 +481,21 @@
         <div class="products">
         <a class="product" data-status="live" href="/gmr-reports/">
           <span class="eyebrow" data-es="Facturación, extractos bancarios, informes regulatorios" data-en="Invoicing, bank statements, regulatory reporting">Facturación, extractos bancarios, informes regulatorios</span>
-          <h3>GMR Reports</h3>
+          <div class="product-head"><h3>GMR Reports</h3></div>
           <p class="tag" data-es="Tus facturas e informes, generados solos" data-en="Your invoices and reports, produced for you">Tus facturas e informes, generados solos</p>
           <p data-es="Conecta las plantillas de informes que ya usas —JasperReports, Crystal Reports o BIRT— y recibe el documento terminado en PDF, Excel o Word. Como servicio en la nube o instalado en tus propias máquinas." data-en="Connect the report templates you already use — JasperReports, Crystal Reports or BIRT — and get the finished document back as PDF, Excel or Word. As a hosted service, or installed on your own machines.">Conecta las plantillas de informes que ya usas —JasperReports, Crystal Reports o BIRT— y recibe el documento terminado en PDF, Excel o Word. Como servicio en la nube o instalado en tus propias máquinas.</p>
           <span class="go" data-i18n="products.open">Ver el producto &rarr;</span>
         </a>
+        <a class="product" data-status="beta" href="https://plexus.gmrglobe.com" target="_blank" rel="noopener">
+          <span class="eyebrow" data-es="Arquitectura, modernización de legado, DevSecOps y QA" data-en="Architecture, legacy modernisation, DevSecOps and QA">Arquitectura, modernización de legado, DevSecOps y QA</span>
+          <div class="product-head"><h3>GMR-Plexus</h3> <span class="badge-beta" data-i18n="products.beta_badge">Beta p&uacute;blico</span></div>
+          <p class="tag" data-es="Consultoría de arquitectura, auditoría de código y software factory asistidos por agentes" data-en="Agent-assisted architecture consulting, code audit and software factory">Consultoría de arquitectura, auditoría de código y software factory asistidos por agentes</p>
+          <p data-es="Plataforma de ingeniería que genera arquitectura C4, ADRs, presupuestos, auditorías de código legado y código ejecutable validado en sandboxes aislados sin red, con escaneo de seguridad y firma criptográfica de entregables. Accesible por API y servidor MCP." data-en="An engineering platform that produces C4 architectures, ADRs, estimates, legacy code audits and runnable code validated in network-isolated sandboxes, with security scanning and cryptographic signing of deliverables. Accessible via API and MCP server.">Plataforma de ingeniería que genera arquitectura C4, ADRs, presupuestos, auditorías de código legado y código ejecutable validado en sandboxes aislados sin red, con escaneo de seguridad y firma criptográfica de entregables. Accesible por API y servidor MCP.</p>
+          <span class="go" data-i18n="products.open_beta">Probar en beta &rarr;</span>
+        </a>
         <div class="product" data-status="coming">
           <span class="eyebrow" data-es="Equipos de desarrollo" data-en="Development teams">Equipos de desarrollo</span>
-          <h3>GMR Friday</h3>
+          <div class="product-head"><h3>GMR Friday</h3></div>
           <p class="tag" data-es="Un programador sénior más, y le puedes hablar" data-en="One more senior developer, and you can talk to them">Un programador sénior más, y le puedes hablar</p>
           <p data-es="Un entorno de desarrollo que entiende el proyecto entero y no solo el archivo abierto, y al que se le habla en voz alta. Corre en tu máquina —también sin conexión ninguna— y el código no se queda en ningún servidor. No solo escribe: también audita seguridad, prepara infraestructura, ordena datos y documenta." data-en="A development environment that understands the whole project rather than the open file, and that you talk to out loud. It runs on your machine — including with no connection at all — and your code stays off everyone&#39;s servers. It does more than write: it audits security, prepares infrastructure, organises data and documents.">Un entorno de desarrollo que entiende el proyecto entero y no solo el archivo abierto, y al que se le habla en voz alta. Corre en tu máquina —también sin conexión ninguna— y el código no se queda en ningún servidor. No solo escribe: también audita seguridad, prepara infraestructura, ordena datos y documenta.</p>
           <span class="go" data-i18n="products.soon">Pr&oacute;ximamente</span>
@@ -724,6 +738,7 @@
         <h4 data-i18n="foot.products">Productos</h4>
         
         <a href="/gmr-reports/">GMR Reports</a>
+        <a href="https://plexus.gmrglobe.com" target="_blank" rel="noopener">GMR-Plexus</a>
       </div>
       <div>
         <h4 data-i18n="foot.company">Empresa</h4>
@@ -733,7 +748,7 @@
       </div>
       <div>
         <p style="margin:0">&copy; 2026 GMResearch-US LLC</p>
-        <p style="margin:6px 0 0">Actualizado el 2026-11-04</p>
+        <p style="margin:6px 0 0">Actualizado el 2026-12-10</p>
       </div>
     </div>
   </footer>
@@ -761,7 +776,7 @@
     </form>
   </div>
 
-  <script id="aiContext" type="application/json">{"company":"GMResearch-US LLC (GMR)","tagline":"Science in Action","products":"GMR Reports — Tus facturas e informes, generados solos (disponible); GMR Friday — Un programador sénior más, y le puedes hablar (en preparacion)","services":"Ingeniería IT, Consultoría, Auditoría, DevSecOps, Software factory, I+D","group":"GMResearch-US LLC (Estados Unidos); GMResearch-EC Cía. Ltda. (Quito, Ecuador); GMResearch-UK Limited (Londres, Reino Unido); GMResearch-CO (Medellín, Colombia) — en preparacion","contact":"support@gmrglobe.com","site":"https://gmrglobe.com"}</script>
+  <script id="aiContext" type="application/json">{"company":"GMResearch-US LLC (GMR)","tagline":"Science in Action","products":"GMR Reports — Tus facturas e informes, generados solos (disponible); GMR-Plexus — Consultoría de arquitectura, auditoría de código y software factory asistidos por agentes (beta publico); GMR Friday — Un programador sénior más, y le puedes hablar (en preparacion)","services":"Ingeniería IT, Consultoría, Auditoría, DevSecOps, Software factory, I+D","group":"GMResearch-US LLC (Estados Unidos); GMResearch-EC Cía. Ltda. (Quito, Ecuador); GMResearch-UK Limited (Londres, Reino Unido); GMResearch-CO (Medellín, Colombia) — en preparacion","contact":"support@gmrglobe.com","site":"https://gmrglobe.com"}</script>
 
   <script>
     // A small dictionary kept in the page. The product sites share a large one; this page
@@ -786,6 +801,8 @@
         "products.title": "Lo que hacemos",
         "products.lede": "Cada producto resuelve un problema concreto de una empresa concreta, y se puede probar hoy.",
         "products.open": "Ver el producto →",
+        "products.open_beta": "Probar en beta →",
+        "products.beta_badge": "Beta público",
         "products.soon": "Próximamente",
         "services.eyebrow": "Servicios",
         "services.title": "Y lo que hacemos para otros",
@@ -861,6 +878,8 @@
         "products.title": "What we make",
         "products.lede": "Each product solves one concrete problem for a real business, and you can try it today.",
         "products.open": "Open the product →",
+        "products.open_beta": "Try public beta →",
+        "products.beta_badge": "Public beta",
         "products.soon": "Coming soon",
         "services.eyebrow": "Services",
         "services.title": "And what we do for others",
