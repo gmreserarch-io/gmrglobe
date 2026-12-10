@@ -52,11 +52,13 @@
     .nav-right { display: flex; align-items: center; gap: 18px; font-size: .92rem; }
     .nav-right a { color: var(--muted); }
     .nav-right a:hover { color: var(--text); text-decoration: none; }
-    .lang-btn {
-      background: var(--ink-1); color: var(--text); border: 1px solid var(--line);
-      border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    .lang { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+    .lang button {
+      background: transparent; color: var(--muted); border: 0;
+      padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .lang-btn:hover { border-color: rgba(167, 139, 250, .5); }
+    .lang button[aria-pressed="true"] { background: #6d28d9; color: #fff; }
+    .lang button:hover:not([aria-pressed="true"]) { color: var(--text); }
 
     .hero { padding: 64px 0 40px; border-bottom: 1px solid var(--line); }
     .badge-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
@@ -144,7 +146,10 @@
         <a href="/#productos" data-es="Todos los productos" data-en="All products">Todos los productos</a>
         <a href="#tutorial" data-es="Cómo entrar" data-en="How to join">Cómo entrar</a>
         <a href="#capacidades" data-es="Qué hace" data-en="Capabilities">Qué hace</a>
-        <button class="lang-btn" id="langToggle" type="button">EN</button>
+        <div class="lang" role="group" aria-label="Idioma">
+          <button type="button" data-lang="es" aria-pressed="true">ES</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
       </div>
     </div>
   </header>
@@ -327,17 +332,26 @@
 
   <script>
     (function () {
-      var lang = (navigator.language || "es").toLowerCase().startsWith("en") ? "en" : "es";
-      var btn = document.getElementById("langToggle");
+      var saved = "";
+      try { saved = localStorage.getItem("gmr_lang") || ""; } catch (e) {}
+      var lang = (saved === "es" || saved === "en")
+        ? saved
+        : ((navigator.language || "es").toLowerCase().startsWith("en") ? "en" : "es");
+      var btns = document.querySelectorAll(".lang button[data-lang]");
       function apply(l) {
         lang = l;
         document.documentElement.lang = l;
-        btn.textContent = l === "es" ? "EN" : "ES";
+        try { localStorage.setItem("gmr_lang", l); } catch (e) {}
+        btns.forEach(function (b) {
+          b.setAttribute("aria-pressed", b.getAttribute("data-lang") === l ? "true" : "false");
+        });
         document.querySelectorAll("[data-es][data-en]").forEach(function (el) {
           el.textContent = el.getAttribute("data-" + l);
         });
       }
-      btn.addEventListener("click", function () { apply(lang === "es" ? "en" : "es"); });
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () { apply(b.getAttribute("data-lang")); });
+      });
       apply(lang);
     })();
   </script>
