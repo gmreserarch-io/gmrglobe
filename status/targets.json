@@ -1,0 +1,91 @@
+{
+  "policy": {
+    "interval_minutes": 5,
+    "timeout_seconds": 12,
+    "retry_delay_seconds": 3,
+    "degraded_after_consecutive_failures": 2,
+    "outage_after_consecutive_failures": 3,
+    "history_days": 90,
+    "max_incidents": 20
+  },
+  "targets": [
+    {
+      "id": "gmr-plexus-api",
+      "group": "GMR-Plexus",
+      "name": {
+        "es": "GMR-Plexus API & Enjambre",
+        "en": "GMR-Plexus API & Swarm"
+      },
+      "description": {
+        "es": "API REST/MCP en AWS Multi-AZ (ALB TLS 1.3)",
+        "en": "REST/MCP API on AWS Multi-AZ (ALB TLS 1.3)"
+      },
+      "url": "https://plexus.gmrglobe.com/health",
+      "expect_status": [200],
+      "expect_json": {
+        "status": "healthy"
+      },
+      "enabled": true
+    },
+    {
+      "id": "gmr-plexus-mcp",
+      "group": "GMR-Plexus",
+      "name": {
+        "es": "Verificación de Registro MCP",
+        "en": "MCP Registry Verification"
+      },
+      "description": {
+        "es": "Clave pública .well-known para el registro oficial de MCP",
+        "en": "Public .well-known key for the official MCP Registry"
+      },
+      "url": "https://gmrglobe.com/.well-known/mcp-registry-auth",
+      "expect_status": [200],
+      "enabled": true
+    },
+    {
+      "id": "gmr-reports-web",
+      "group": "GMR Reports",
+      "name": {
+        "es": "GMR Reports Portal y Documentación",
+        "en": "GMR Reports Portal & Documentation"
+      },
+      "description": {
+        "es": "Consola web, documentación y portal del producto",
+        "en": "Web console, documentation and product portal"
+      },
+      "url": "https://gmrglobe.com/gmr-reports/",
+      "expect_status": [200],
+      "enabled": true
+    },
+    {
+      "id": "gmr-reports-api",
+      "group": "GMR Reports",
+      "name": {
+        "es": "GMR Reports Motor de Renderizado (API)",
+        "en": "GMR Reports Rendering Engine (API)"
+      },
+      "description": {
+        "es": "Endpoint público /health de la API de GMR Reports (activar al configurar URL)",
+        "en": "Public /health endpoint for the GMR Reports API (enable once URL is set)"
+      },
+      "url": "",
+      "expect_status": [200],
+      "enabled": false
+    },
+    {
+      "id": "gmrglobe-portal",
+      "group": "Plataforma",
+      "name": {
+        "es": "Sitio Corporativo gmrglobe.com",
+        "en": "gmrglobe.com Corporate Site"
+      },
+      "description": {
+        "es": "Portal principal y catálogo de productos GMR",
+        "en": "Main portal and GMR product catalog"
+      },
+      "url": "https://gmrglobe.com/",
+      "expect_status": [200],
+      "enabled": true
+    }
+  ]
+}

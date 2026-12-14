@@ -1,0 +1,40 @@
+name: Service status probes
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: status-probes
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run synthetic status probes
+        run: python3 scripts/check_status.py
+
+      - name: Commit updated status.json
+        run: |
+          if git diff --quiet status/status.json; then
+            echo "No status changes to commit."
+            exit 0
+          fi
+          git config user.name "gmr-status-bot"
+          git config user.email "support@gmrglobe.com"
+          git add status/status.json
+          git commit -m "chore(status): update service status snapshot"
+          git push origin main
