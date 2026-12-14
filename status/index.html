@@ -314,10 +314,17 @@
         if (!iso) return "—";
         try {
           var d = new Date(iso);
-          return d.toLocaleString(lang === "es" ? "es-CO" : "en-US", {
-            dateStyle: "medium",
-            timeStyle: "short"
-          });
+          var tz = "";
+          try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+          var formatted = new Intl.DateTimeFormat(lang === "es" ? "es-CO" : "en-US", {
+            year: "numeric",
+            month: "short",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            timeZoneName: "short"
+          }).format(d);
+          return tz ? (formatted + " (" + tz + ")") : formatted;
         } catch (e) {
           return iso;
         }
