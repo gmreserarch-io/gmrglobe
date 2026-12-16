@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-16T15:57:32Z",
+  "generated_at": "2026-12-16T16:12:34Z",
   "overall": "operational",
   "policy": {
     "interval_minutes": 5,
@@ -22,10 +22,10 @@
       },
       "status": "operational",
       "http_status": 200,
-      "latency_ms": 271,
+      "latency_ms": 194,
       "consecutive_failures": 0,
       "soft_warning": false,
-      "last_checked": "2026-12-16T15:57:32Z",
+      "last_checked": "2026-12-16T16:12:34Z",
       "uptime_90d_pct": 100.0,
       "history": [
         {
@@ -46,10 +46,10 @@
         },
         {
           "date": "2026-12-16",
-          "ok": 60,
+          "ok": 61,
           "degraded": 0,
           "outage": 0,
-          "total": 60,
+          "total": 61,
           "avg_latency_ms": 219
         }
       ]
@@ -67,10 +67,10 @@
       },
       "status": "operational",
       "http_status": 200,
-      "latency_ms": 318,
+      "latency_ms": 254,
       "consecutive_failures": 0,
       "soft_warning": false,
-      "last_checked": "2026-12-16T15:57:32Z",
+      "last_checked": "2026-12-16T16:12:34Z",
       "uptime_90d_pct": 100.0,
       "history": [
         {
@@ -91,10 +91,10 @@
         },
         {
           "date": "2026-12-16",
-          "ok": 60,
+          "ok": 61,
           "degraded": 0,
           "outage": 0,
-          "total": 60,
+          "total": 61,
           "avg_latency_ms": 265
         }
       ]
@@ -112,10 +112,10 @@
       },
       "status": "operational",
       "http_status": 200,
-      "latency_ms": 1018,
+      "latency_ms": 248,
       "consecutive_failures": 0,
       "soft_warning": false,
-      "last_checked": "2026-12-16T15:57:32Z",
+      "last_checked": "2026-12-16T16:12:34Z",
       "uptime_90d_pct": 100.0,
       "history": [
         {
@@ -136,11 +136,11 @@
         },
         {
           "date": "2026-12-16",
-          "ok": 60,
+          "ok": 61,
           "degraded": 0,
           "outage": 0,
-          "total": 60,
-          "avg_latency_ms": 436
+          "total": 61,
+          "avg_latency_ms": 433
         }
       ]
     },
@@ -157,10 +157,10 @@
       },
       "status": "operational",
       "http_status": 200,
-      "latency_ms": 340,
+      "latency_ms": 239,
       "consecutive_failures": 0,
       "soft_warning": false,
-      "last_checked": "2026-12-16T15:57:32Z",
+      "last_checked": "2026-12-16T16:12:34Z",
       "uptime_90d_pct": 100.0,
       "history": [
         {
@@ -181,10 +181,10 @@
         },
         {
           "date": "2026-12-16",
-          "ok": 60,
+          "ok": 61,
           "degraded": 0,
           "outage": 0,
-          "total": 60,
+          "total": 61,
           "avg_latency_ms": 259
         }
       ]
